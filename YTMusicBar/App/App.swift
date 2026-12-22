@@ -130,19 +130,21 @@ struct ContentView: View {
                 Image(systemName: "magnifyingglass").foregroundStyle(Theme.secondary)
                 TextField("Buscar músicas, álbuns, artistas", text: $query)
                     .textFieldStyle(.plain).focused($searchFocus).onSubmit { submitted = query }
-                Button { mode = .home; query = ""; submitted = "" } label: { Image(systemName: "xmark") }.buttonStyle(Pointer())
+                Button { mode = .home; query = ""; submitted = "" } label: {
+                    Image(systemName: "xmark").frame(width: 34, height: 34).contentShape(Circle())
+                }.buttonStyle(Pointer())
             } else {
-                Button { mode = .home } label: { Logo() }.buttonStyle(Pointer())
+                Button { mode = .home } label: { Logo().contentShape(Rectangle()) }.buttonStyle(Pointer())
                 Spacer()
                 HStack(spacing: 6) {  // busca e perfil juntos, como itens de toolbar
                 Button { mode = .search; searchFocus = true } label: {
-                    Image(systemName: "magnifyingglass").font(.system(size: 16)).frame(width: 34, height: 34).glass(Circle()) { $0 }
+                    Image(systemName: "magnifyingglass").font(.system(size: 16)).frame(width: 34, height: 34).glass(Circle()) { $0 }.contentShape(Circle())
                 }.buttonStyle(Pointer())
                 if auth.loggedIn {
                     Button { showProfile.toggle() } label: {
                         Group {
                             if let p = auth.photo { Thumb(url: p, size: 28, round: true) } else { Image(systemName: "person.crop.circle").font(.system(size: 24)) }
-                        }.frame(width: 34, height: 34).glass(Circle()) { $0 }
+                        }.frame(width: 34, height: 34).glass(Circle()) { $0 }.contentShape(Circle())
                     }.buttonStyle(Pointer())
                     .popover(isPresented: $showProfile, arrowEdge: .bottom) {
                         VStack(alignment: .leading, spacing: 4) {
@@ -152,7 +154,7 @@ struct ContentView: View {
                     }
                 } else {
                     Button { auth.login() } label: {
-                        Image(systemName: "person.crop.circle").font(.system(size: 24)).frame(width: 34, height: 34).glass(Circle()) { $0 }
+                        Image(systemName: "person.crop.circle").font(.system(size: 24)).frame(width: 34, height: 34).glass(Circle()) { $0 }.contentShape(Circle())
                     }.buttonStyle(Pointer()).help("Entrar")
                 }
                 }
@@ -219,6 +221,7 @@ struct BackButton: View {
         Button { dismiss() } label: {
             Image(systemName: "chevron.left").font(.system(size: 16, weight: .bold)).frame(width: 40, height: 40)
                 .glass(Circle()) { $0.background(Circle().fill(Color.white.opacity(0.15))) }
+                .contentShape(Circle())
         }.buttonStyle(Pointer()).padding(12)
     }
 }
@@ -318,6 +321,7 @@ struct Pill: View {
             .foregroundStyle(filled ? Color(white: 0.01) : .white)
             .background(Capsule().fill(filled ? Color.white : .clear))
             .overlay(Capsule().stroke(Color.white.opacity(0.3), lineWidth: filled ? 0 : 1))
+            .contentShape(Capsule())
         }.buttonStyle(Pointer())
     }
 }
@@ -384,7 +388,7 @@ struct SectionView: View {
             // Sem Button externo: o nome do artista na linha é um botão próprio e tem prioridade sobre o toque.
             label().contentShape(Rectangle()).onTapGesture { if i.videoId == player.current?.videoId { openPlayer() } else { player.play(i, in: section.items) } }.pointer()
         } else if let b = i.browseId {
-            NavigationLink(value: b) { label() }.buttonStyle(Pointer())
+            NavigationLink(value: b) { label().contentShape(Rectangle()) }.buttonStyle(Pointer())
         }
     }
 }

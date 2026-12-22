@@ -20,7 +20,7 @@ struct PlayerView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
-                HStack { Button(action: close) { Image(systemName: "chevron.down").font(.title3).frame(width: 36, height: 36).glass(Circle()) { $0 } }.buttonStyle(Pointer()); Spacer() }
+                HStack { Button(action: close) { Image(systemName: "chevron.down").font(.title3).frame(width: 36, height: 36).glass(Circle()) { $0 }.contentShape(Circle()) }.buttonStyle(Pointer()); Spacer() }
                 Thumb(url: player.current?.thumb, size: 300).clipShape(RoundedRectangle(cornerRadius: 8))
                 VStack(alignment: .leading, spacing: 4) {
                     Text(player.current?.title ?? "").font(.system(size: 22, weight: .bold)).lineLimit(2)
@@ -43,8 +43,8 @@ struct PlayerView: View {
                     }
                 } else {
                     ForEach(Array(player.queue.enumerated()), id: \.element.id) { i, t in
-                        Button { tapQueue(i) } label: { Row(item: t) }.buttonStyle(Pointer())
-                            .padding(6).background(i == player.index ? Color.white.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 6))
+                        Button { tapQueue(i) } label: { Row(item: t).padding(6).contentShape(RoundedRectangle(cornerRadius: 6)) }.buttonStyle(Pointer())
+                            .background(i == player.index ? Color.white.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 6))
                     }
                 }
             }.padding(24).frame(maxWidth: 420)
@@ -88,6 +88,7 @@ struct PlayerView: View {
             } label: {
                 Text(showTranslated ? "Ver original" : "Traduzir").font(.system(size: 13, weight: .semibold))
                     .padding(.horizontal, 12).padding(.vertical, 5).background(Capsule().fill(.white.opacity(0.15)))
+                    .contentShape(Capsule())
             }.buttonStyle(Pointer())
             if translating { ProgressView().controlSize(.small) }
             if translateFailed { Text("Não deu para traduzir agora.").font(.system(size: 11)).foregroundStyle(.white.opacity(0.7)) }
@@ -98,6 +99,7 @@ struct PlayerView: View {
     private func tab(_ title: String, _ on: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).font(.system(size: 15, weight: .semibold)).foregroundStyle(on ? .white : .white.opacity(0.6))
+                .contentShape(Rectangle())
         }.buttonStyle(Pointer())
     }
 
@@ -124,17 +126,17 @@ struct PlayerView: View {
     // Glifos simples como no Now Playing da Apple; só o play tem círculo branco.
     private var controls: some View {
         HStack(spacing: 20) {
-            Button { player.shuffle.toggle() } label: { Image(systemName: "shuffle").opacity(player.shuffle ? 1 : 0.5).frame(width: 38, height: 38) }
-            Button { player.previous() } label: { Image(systemName: "backward.fill").font(.title3).frame(width: 46, height: 46) }
+            Button { player.shuffle.toggle() } label: { Image(systemName: "shuffle").opacity(player.shuffle ? 1 : 0.5).frame(width: 38, height: 38).contentShape(Circle()) }
+            Button { player.previous() } label: { Image(systemName: "backward.fill").font(.title3).frame(width: 46, height: 46).contentShape(Circle()) }
             Button { player.toggle() } label: {
                 Image(systemName: player.playing ? "pause.fill" : "play.fill").font(.title2).foregroundColor(.black)
-                    .frame(width: 56, height: 56).background(Circle().fill(.white))
+                    .frame(width: 56, height: 56).background(Circle().fill(.white)).contentShape(Circle())
             }
-            Button { player.next() } label: { Image(systemName: "forward.fill").font(.title3).frame(width: 46, height: 46) }
+            Button { player.next() } label: { Image(systemName: "forward.fill").font(.title3).frame(width: 46, height: 46).contentShape(Circle()) }
             Button {
                 player.repeatMode = player.repeatMode == .off ? .all : player.repeatMode == .all ? .one : .off
             } label: {
-                Image(systemName: player.repeatMode == .one ? "repeat.1" : "repeat").opacity(player.repeatMode == .off ? 0.5 : 1).frame(width: 38, height: 38)
+                Image(systemName: player.repeatMode == .one ? "repeat.1" : "repeat").opacity(player.repeatMode == .off ? 0.5 : 1).frame(width: 38, height: 38).contentShape(Circle())
             }
         }.buttonStyle(Pointer()).font(.body)
     }
